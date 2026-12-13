@@ -84,6 +84,15 @@ on:
         type: string
         required: false
         default: Extra test command
+      only-cargo-deny:
+        description: >-
+          Run only the cargo-deny job; clippy, the MSRV check, rustfmt and
+          build and test are skipped. For a scheduled run that catches
+          advisory-database drift on the default branch before a pull
+          request trips over it. The job and its checks are unchanged.
+        type: boolean
+        required: false
+        default: false
       runs-on:
         description: The runner label for every job.
         type: string
@@ -96,6 +105,7 @@ permissions:
 jobs:
   clippy:
     name: cargo clippy -D warnings
+    if: ${{ !inputs.only-cargo-deny }}
     runs-on: ${{ inputs.runs-on }}
     steps:
       - name: Checkout repository
@@ -132,6 +142,7 @@ jobs:
 
   msrv:
     name: cargo +${{ inputs.msrv }} check (MSRV)
+    if: ${{ !inputs.only-cargo-deny }}
     runs-on: ${{ inputs.runs-on }}
     steps:
       - name: Checkout repository
@@ -173,6 +184,8 @@ jobs:
   # YYYY-MM-DD` comment (the `check-ignore-expiry` step below enforces both,
   # and fails once the date passes, so no ignore is forgotten). dependency-
   # scan.yml's OSV scan still reports RustSec advisories on a daily schedule.
+  # `only-cargo-deny: true` runs just this job, for a scheduled weekly run
+  # on the default branch (drift seen before a pull request trips on it).
   cargo-deny:
     name: cargo deny check
     runs-on: ${{ inputs.runs-on }}
@@ -231,6 +244,7 @@ jobs:
   # Piped submodule's justfile.
   rustfmt:
     name: cargo fmt --check
+    if: ${{ !inputs.only-cargo-deny }}
     runs-on: ${{ inputs.runs-on }}
     steps:
       - name: Checkout repository
@@ -258,6 +272,7 @@ jobs:
   # builds. The job keeps its name: branch protection requires it.
   rust-test:
     name: cargo build & test
+    if: ${{ !inputs.only-cargo-deny }}
     runs-on: ${{ inputs.runs-on }}
     env:
       # No debuginfo, as in rust-db-tests.yml: a failing test's panic message

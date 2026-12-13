@@ -30,7 +30,7 @@ Each check shows as `<calling job> / <job in the reusable workflow>`, e.g.
 
 | Workflow | Jobs | Notes |
 |---|---|---|
-| `rust-ci.yml` | clippy in both feature sets (`-D warnings`), the MSRV check, cargo-deny (bans, licences, sources and advisories all block), rustfmt, build and test | Inputs: toolchain, MSRV, apt packages, an extra test command, `check-ignore-expiry`. |
+| `rust-ci.yml` | clippy in both feature sets (`-D warnings`), the MSRV check, cargo-deny (bans, licences, sources and advisories all block), rustfmt, build and test | Inputs: toolchain, MSRV, apt packages, an extra test command, `check-ignore-expiry`, `only-cargo-deny` (just the cargo-deny job, for a scheduled run). |
 | `rust-db-tests.yml` | builds the DB test archive once, then one job per pass against its own Postgres and Redis | The archive command and the passes come from the repository's `.github/db-tests.toml` (format in `scripts/db-tests-passes.py`). The service images are inputs. |
 | `node-ci.yml` | `npm ci`, ESLint, the npm licence gate, Prettier, `tsc --noEmit`, extra npm scripts, `npm test`, `npm run build` | `skip-test: true` leaves out `npm test` for a caller that runs its tests as its own parallel jobs; the job name is unchanged. |
 | `image.yml` | builds one image; when publishing, pushes it to `ghcr.io/<owner>/images/<service>`, attests provenance, signs and verifies it and records its digest | Call it from a matrix. Reproducible digests, registry layer cache. Extra labels through the `labels` input. Signing and attesting survive Rekor timeouts (below). |
